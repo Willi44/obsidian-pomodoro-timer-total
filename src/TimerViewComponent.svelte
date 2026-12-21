@@ -15,7 +15,8 @@ let extra: 'settings' | 'tasks' | 'close' = 'tasks'
 const offset = 440
 
 $: strokeOffset = $timer.remained.millis / $timer.count * offset
-
+const totalOffset = 377
+$: totalStrokeOffset = $timer.remainedTotal.millis / $timer.totalCount * totalOffset
 
 const start = () => {
     if (!$timer.running) {
@@ -102,6 +103,25 @@ const toggleExtra = (value: 'settings' | 'tasks') => {
                         fill="none"
                         style="stroke-dashoffset: {strokeOffset}"
                     />
+                    {#if $settings.totalLenEnabled}
+                    <circle
+                        class="circle_total_bg"
+                        r="60"
+                        cy="81"
+                        cx="81"
+                        stroke-width="1"
+                        fill="none"
+                    />
+                    <circle
+                        class="circle_total"
+                        r="60"
+                        cy="81"
+                        cx="81"
+                        stroke-width="3"
+                        fill="none"
+                        style="stroke-dashoffset: {totalStrokeOffset}"
+                    />
+                {/if}
                 </g>
             </svg>
         </div>
@@ -290,6 +310,15 @@ const toggleExtra = (value: 'settings' | 'tasks') => {
     /* transition: all 0.2s linear; */
 }
 
+.circle_total_bg {
+    stroke: var(--pomodoro-timer-color);
+}
+
+.circle_total {
+    stroke-dasharray: 377; /* 2 * PI * 60 */
+    stroke-dashoffset: 377;
+    stroke: var(--pomodoro-timer-total-color);
+}
 .btn-group {
     margin-top: 1rem;
     display: flex;

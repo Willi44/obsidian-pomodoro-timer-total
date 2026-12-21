@@ -34,6 +34,8 @@ export interface Settings {
     lowFps: boolean
     hideTimeWhileRunning: boolean
     hideTimeIcon: string
+    totalLenEnabled: boolean
+    totalLen: number
 }
 
 export default class PomodoroSettings extends PluginSettingTab {
@@ -56,7 +58,9 @@ export default class PomodoroSettings extends PluginSettingTab {
         taskFormat: 'TASKS',
         lowFps: false,
         hideTimeWhileRunning: false,
-        hideTimeIcon: '🍅'
+        hideTimeIcon: '🍅',
+        totalLenEnabled: false,
+        totalLen: 120,
     }
 
     static settings: Writable<Settings> = writable(
@@ -143,6 +147,29 @@ export default class PomodoroSettings extends PluginSettingTab {
                     text.setValue(this._settings.hideTimeIcon)
                     text.onChange((value) => {
                         this.updateSettings({ hideTimeIcon: value || '🍅' })
+                    })
+                })
+        }
+        new Setting(containerEl)
+            .setName('Show total-time ring')
+            .setDesc('Second, inner ring showing progress through a longer block (work + break), e.g. 120 min for 25/5 cycles.')
+            .addToggle((toggle) => {
+                toggle.setValue(this._settings.totalLenEnabled)
+                toggle.onChange((value) => {
+                    this.updateSettings({ totalLenEnabled: value }, true)
+                })
+            })
+
+        if (this._settings.totalLenEnabled) {
+            new Setting(containerEl)
+                .setName('Total time (minutes)')
+                .addText((text) => {
+                    text.setValue(this._settings.totalLen.toString())
+                    text.onChange((value) => {
+                        const n = parseInt(value)
+                        if (n >= 1) {
+                            this.updateSettings({ totalLen: n })
+                        }
                     })
                 })
         }

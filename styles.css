@@ -13,6 +13,7 @@ If your plugin does not need CSS, delete this file.
     --pomodoro-timer-color: var(--text-faint);
     --pomodoro-timer-text-color: var(--text-normal);
     --pomodoro-timer-dot-color: var(--color-red);
+    --pomodoro-timer-total-color: var(--color-blue);
 }
 
 .status-bar-item.plugin-pomodoro-timer {

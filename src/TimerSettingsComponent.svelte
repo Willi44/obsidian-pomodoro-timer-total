@@ -24,6 +24,17 @@ const updateBreakLen = (e: Event) => {
         return s
     })
 }
+const updateTotalLen = (e: Event) => {
+    const target = e.target as HTMLInputElement
+    const value = parseInt(target.value)
+    settings.update((s) => {
+        if (value >= 0) {
+            s.totalLen = value
+        }
+        target.value = s.workLen.toString()
+        return s
+    })
+}
 </script>
 
 <div class="pomodoro-settings-wrapper">
@@ -50,6 +61,19 @@ const updateBreakLen = (e: Event) => {
                 />
             </div>
         </div>
+        {#if $settings.totalLenEnabled }
+        <div class="pomodoro-settings-item">
+            <div class="pomodoro-settings-label">Total</div>
+            <div class="pomodoro-settings-control">
+                <input
+                    value={$settings.totalLen}
+                    on:change={updateTotalLen}
+                    min="1"
+                    type="number"
+                />
+            </div>
+        </div>
+        {/if}
         <div class="pomodoro-settings-item">
             <div class="pomodoro-settings-label">Auto-start</div>
             <div class="pomodoro-settings-control">

@@ -51,10 +51,14 @@ export type TimerState = {
     breakLen: number
     count: number
     duration: number
+    totalLen: number
+    totalElapsed: number
+    totalCount: number
 }
 
 export type TimerStore = TimerState & {
     remained: TimerRemained
+    remainedTotal: TimerRemained
     finished: boolean
 }
 
@@ -81,6 +85,7 @@ export default class Timer implements Readable<TimerStore> {
         this.plugin = plugin
         this.logger = new Logger(plugin)
         let count = this.toMillis(plugin.getSettings().workLen)
+        let totalCount = this.toMillis(plugin.getSettings().totalLen)
         this.state = {
             autostart: plugin.getSettings().autostart,
             workLen: plugin.getSettings().workLen,
@@ -93,6 +98,10 @@ export default class Timer implements Readable<TimerStore> {
             inSession: false,
             duration: plugin.getSettings().workLen,
             count,
+            totalLen: plugin.getSettings().totalLen,
+            totalElapsed: 0,
+            totalCount,
+
         }
 
         let store = writable(this.state)
@@ -102,6 +111,7 @@ export default class Timer implements Readable<TimerStore> {
         this.store = derived(store, ($state) => ({
             ...$state,
             remained: this.remain($state.count, $state.elapsed),
+            remainedTotal: this.remain($state.totalCount, $state.totalElapsed),
             finished: $state.count == $state.elapsed,
         }))
 
@@ -139,8 +149,12 @@ export default class Timer implements Readable<TimerStore> {
         this.update((s) => {
             if (s.running) {
                 s.elapsed += t
+                s.totalElapsed += t
                 if (s.elapsed >= s.count) {
                     s.elapsed = s.count
+                }
+                if (s.totalElapsed >= s.totalCount) {
+                    s.totalElapsed = s.totalCount
                 }
                 timeup = s.elapsed >= s.count
             } else {
@@ -192,6 +206,8 @@ export default class Timer implements Readable<TimerStore> {
         this.update((s) => {
             let now = new Date().getTime()
             if (!s.inSession) {
+                // new total session
+                if ( s.totalElapsed >= s.totalCount ) { s.totalElapsed = 0 }
                 // new session
                 s.elapsed = 0
                 s.duration = s.mode === 'WORK' ? s.workLen : s.breakLen
@@ -298,6 +314,7 @@ export default class Timer implements Readable<TimerStore> {
             })
             state.startTime = null
             state.elapsed = 0
+            state.totalElapsed = 0
             return state
         })
     }
@@ -333,10 +350,12 @@ export default class Timer implements Readable<TimerStore> {
 
     public setupTimer() {
         this.update((state) => {
-            const { workLen, breakLen, autostart } = this.plugin.getSettings()
+            const { workLen, breakLen, autostart, totalLen } = this.plugin.getSettings()
             state.workLen = workLen
             state.breakLen = breakLen
             state.autostart = autostart
+            state.totalLen = totalLen
+            state.totalCount = this.toMillis(state.totalLen)
             if (!state.running && !state.inSession) {
                 state.duration =
                     state.mode == 'WORK' ? state.workLen : state.breakLen
