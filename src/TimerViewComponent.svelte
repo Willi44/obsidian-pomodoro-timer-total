@@ -4,6 +4,7 @@ import TimerSettingsComponent from 'TimerSettingsComponent.svelte'
 import type Timer from 'Timer'
 import type Tasks from 'Tasks'
 import type TaskTracker from 'TaskTracker'
+import { settings } from 'stores'
 
 export let timer: Timer
 export let tasks: Tasks
@@ -69,7 +70,11 @@ const toggleExtra = (value: 'settings' | 'tasks') => {
                 </div>
                 <div on:click={toggleTimer} class="control">
                     <span class="timer-text">
-                        {$timer.remained.human}
+                        {#if $settings.hideTimeWhileRunning && $timer.running}
+                            {$settings.hideTimeIcon}
+                        {:else}
+                            {$timer.remained.human}
+                        {/if}
                     </span>
                 </div>
             </div>

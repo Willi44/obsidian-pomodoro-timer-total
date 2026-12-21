@@ -125,7 +125,11 @@ setTooltip
                 >
             {/if}
         </span>
-        {$store.remained.human}
+        {#if $settings.hideTimeWhileRunning && $store.running}
+            {$settings.hideTimeIcon}
+        {:else}
+            {$store.remained.human}
+        {/if}
     </span>
 {/if}
 

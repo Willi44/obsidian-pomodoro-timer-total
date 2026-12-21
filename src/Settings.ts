@@ -32,6 +32,8 @@ export interface Settings {
     useSystemNotification: boolean
     taskFormat: TaskFormat
     lowFps: boolean
+    hideTimeWhileRunning: boolean
+    hideTimeIcon: string
 }
 
 export default class PomodoroSettings extends PluginSettingTab {
@@ -53,6 +55,8 @@ export default class PomodoroSettings extends PluginSettingTab {
         useSystemNotification: false,
         taskFormat: 'TASKS',
         lowFps: false,
+        hideTimeWhileRunning: false,
+        hideTimeIcon: '🍅'
     }
 
     static settings: Writable<Settings> = writable(
@@ -120,7 +124,28 @@ export default class PomodoroSettings extends PluginSettingTab {
 					this.updateSettings({ lowFps: value })
 				})
 			})
+        new Setting(containerEl).setHeading().setName('Display')
 
+        new Setting(containerEl)
+            .setName('Hide time while running')
+            .setDesc('Show an icon instead of the digits while the timer runs. The ring keeps moving.')
+            .addToggle((toggle) => {
+                toggle.setValue(this._settings.hideTimeWhileRunning)
+                toggle.onChange((value) => {
+                    this.updateSettings({ hideTimeWhileRunning: value }, true)
+                })
+            })
+
+        if (this._settings.hideTimeWhileRunning) {
+            new Setting(containerEl)
+                .setName('Icon / emoji')
+                .addText((text) => {
+                    text.setValue(this._settings.hideTimeIcon)
+                    text.onChange((value) => {
+                        this.updateSettings({ hideTimeIcon: value || '🍅' })
+                    })
+                })
+        }
         new Setting(containerEl).setHeading().setName('Notification')
 
         new Setting(containerEl)
