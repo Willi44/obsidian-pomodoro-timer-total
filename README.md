@@ -6,6 +6,11 @@
 
 This plugin integrates a customizable Pomodoro timer into your Obsidian workspace, helping you focus and manage your time effectively.
 
+## Fork changes 
+
+-   **Customizable Total Time Timer**: Set your total work and break time indicated by inner circle
+-   **Hide time**: Hide exact time with emote of your choice (the circle keeps going)
+
 ## Features
 
 -   **Customizable Timer**: Set your work and break intervals to suit your productivity style.
